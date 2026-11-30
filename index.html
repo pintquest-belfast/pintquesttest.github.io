@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Pint Quest v8 -->
 <html lang="en">
 
 <head>
@@ -130,7 +131,6 @@
       color: #334155;
     }
 
-    /* Center Stage: Sword + BEGIN QUEST */
     .quest-stage {
       position: relative;
       z-index: 10;
@@ -167,7 +167,7 @@
     #begin-quest-btn {
       position: relative;
       z-index: 15;
-      background: transparent;
+      background: none;
       border: none;
       cursor: pointer;
       padding: 8px;
@@ -283,7 +283,6 @@
       margin-bottom: 12px;
     }
 
-    /* Search & Filter */
     .search-box {
       position: relative;
       margin-bottom: 10px;
@@ -346,7 +345,6 @@
       border-color: var(--accent);
     }
 
-    /* Pub List */
     main.pub-list {
       flex: 1;
       padding: 16px 18px calc(env(safe-area-inset-bottom, 20px) + 32px);
@@ -367,8 +365,8 @@
     }
 
     .status-banner.error {
-      color: #B91C1C;
       background: #FEF2F2;
+      color: #B91C1C;
       border: 1px solid #FECACA;
       border-radius: 14px;
     }
@@ -396,24 +394,34 @@
       flex-direction: column;
       gap: 4px;
       min-width: 0;
+      flex: 1;
     }
 
     .pub-name {
-      font-size: 1.02rem;
+      font-size: 1.04rem;
       font-weight: 700;
       color: var(--text-main);
+      line-height: 1.25;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .pub-meta {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pub-drink {
+      font-weight: 600;
+      color: #475569;
     }
 
     .price-badge {
@@ -442,7 +450,7 @@
       background: #F1F5F9;
       color: #64748B;
       border-color: #E2E8F0;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
     }
 
@@ -566,7 +574,6 @@
 </head>
 
 <body>
-  <!-- ================= SPLASH SCREEN ================= -->
   <section id="splash-screen" aria-label="Welcome to Pint Quest">
     <video id="splash-bg" autoplay loop muted playsinline>
       <source src="meadow-bg.mp4" type="video/mp4" />
@@ -575,7 +582,8 @@
     <div class="splash-top-card">
       <div class="splash-eyebrow">Belfast Compendium</div>
       <h1 class="splash-title">Pint Quest</h1>
-      <p class="splash-subtitle">Chart the realm of Belfast, log pint prices and uncover noble taverns pouring under £5.</p>
+      <p class="splash-subtitle">Chart the realm of Belfast, log pint prices and uncover noble taverns pouring under £5.
+      </p>
     </div>
 
     <div class="quest-stage">
@@ -588,7 +596,6 @@
     <div class="splash-spacer"></div>
   </section>
 
-  <!-- ================= MAIN APP VIEW ================= -->
   <div id="app-view">
     <header class="app-header">
       <div class="header-top-row">
@@ -610,19 +617,19 @@
 
       <div class="search-box">
         <span class="search-icon">🔍</span>
-        <input id="search-input" type="search" placeholder="Search Belfast pubs, postcodes, or drinks..." autocomplete="off" />
+        <input id="search-input" type="search" placeholder="Search Belfast pubs or drinks..." autocomplete="off" />
       </div>
 
       <div class="district-pills" id="district-pills">
-        <button class="pill active" data-area="All Belfast">All Belfast</button>
-        <button class="pill" data-area="City Centre">City Centre</button>
-        <button class="pill" data-area="Cathedral Quarter">Cathedral Quarter</button>
-        <button class="pill" data-area="Botanic & Bradbury Place">Botanic & Bradbury</button>
-        <button class="pill" data-area="Botanic & Queen's">Botanic & Queen's</button>
-        <button class="pill" data-area="Ormeau Road">Ormeau Road</button>
-        <button class="pill" data-area="East Belfast">East Belfast</button>
-        <button class="pill" data-area="West Belfast">West Belfast</button>
-        <button class="pill" data-area="Sailortown">Sailortown</button>
+        <button class="pill active" data-district="All Belfast">All Belfast</button>
+        <button class="pill" data-district="City Centre">City Centre</button>
+        <button class="pill" data-district="Cathedral Quarter">Cathedral Quarter</button>
+        <button class="pill" data-district="Botanic & Bradbury Place">Botanic & Bradbury Place</button>
+        <button class="pill" data-district="Botanic & Queen's">Botanic & Queen's</button>
+        <button class="pill" data-district="Ormeau Road">Ormeau Road</button>
+        <button class="pill" data-district="East Belfast">East Belfast</button>
+        <button class="pill" data-district="West Belfast">West Belfast</button>
+        <button class="pill" data-district="Sailortown">Sailortown</button>
       </div>
     </header>
 
@@ -631,11 +638,10 @@
     </main>
   </div>
 
-  <!-- ================= LOG PRICE MODAL ================= -->
   <div class="modal-backdrop" id="log-modal">
     <div class="modal-card">
       <h2 class="modal-title" id="log-modal-title">Log Pint Price</h2>
-      <p class="modal-sub" id="log-modal-area">Area</p>
+      <p class="modal-sub" id="log-modal-district">Area</p>
 
       <form id="log-price-form">
         <input type="hidden" id="log-pub-id" />
@@ -657,7 +663,6 @@
     </div>
   </div>
 
-  <!-- ================= ADD TAVERN MODAL ================= -->
   <div class="modal-backdrop" id="add-modal">
     <div class="modal-card">
       <h2 class="modal-title">Chart New Tavern</h2>
@@ -669,8 +674,8 @@
           <input id="new-pub-name" type="text" placeholder="e.g. Maddens Bar" required />
         </div>
         <div class="form-group">
-          <label for="new-pub-area">Area</label>
-          <select id="new-pub-area">
+          <label for="new-pub-district">Area</label>
+          <select id="new-pub-district">
             <option value="City Centre">City Centre</option>
             <option value="Cathedral Quarter">Cathedral Quarter</option>
             <option value="Botanic & Bradbury Place">Botanic & Bradbury Place</option>
@@ -680,10 +685,6 @@
             <option value="West Belfast">West Belfast</option>
             <option value="Sailortown">Sailortown</option>
           </select>
-        </div>
-        <div class="form-group">
-          <label for="new-pub-postcode">Postcode (Optional)</label>
-          <input id="new-pub-postcode" type="text" placeholder="e.g. BT1 1DA" />
         </div>
         <div class="form-group">
           <label for="new-pub-price">Optional Starting Price (£)</label>
@@ -711,11 +712,11 @@
         const d = imgData.data;
         for (let i = 0; i < d.length; i += 4) {
           const r = d[i], g = d[i + 1], b = d[i + 2];
-          if (r > 215 && g > 215 && b > 215) {
+          if (r > 220 && g > 220 && b > 220) {
             d[i + 3] = 0;
-          } else if (r > 180 && g > 180 && b > 180) {
+          } else if (r > 195 && g > 195 && b > 195) {
             const avg = (r + g + b) / 3;
-            d[i + 3] = Math.max(0, Math.round((220 - avg) * 6));
+            d[i + 3] = Math.max(0, Math.round((230 - avg) * 7));
           }
         }
         ctx.putImageData(imgData, 0, 0);
@@ -751,14 +752,14 @@
         splashScreen.classList.add('fade-out');
         setTimeout(() => {
           splashScreen.style.display = 'none';
-        }, 660);
+        }, 650);
       }, 850);
     });
 
     homeBtn.addEventListener('click', () => {
       splashScreen.style.display = 'flex';
-      swordLayer.classList.remove('active');
       requestAnimationFrame(() => {
+        swordLayer.classList.remove('active');
         splashScreen.classList.remove('fade-out');
       });
       if (splashVideo) {
@@ -766,26 +767,26 @@
       }
     });
 
-    // ================= SUPABASE REST API (DIRECT FETCH) =================
+    // ================= SUPABASE REST API & TAVERNS DATA =================
     const SUPABASE_REST_URL = 'https://mrlrcifsvmwmdscvbtog.supabase.co/rest/v1/taverns';
     const SUPABASE_KEY = 'sb_publishable_0ZLWj5cEcjnaRhQjOj3flA_m8uP-6iR';
 
-    const REST_HEADERS = {
+    const BASE_HEADERS = {
       'apikey': SUPABASE_KEY,
       'Content-Type': 'application/json'
     };
 
-    let allTaverns = [];
-    let selectedArea = 'All Belfast';
+    let allPubs = [];
+    let selectedDistrict = 'All Belfast';
     let searchQuery = '';
 
     const pubListEl = document.getElementById('pub-list');
 
-    async function fetchTaverns() {
+    async function fetchPubs() {
       try {
         const res = await fetch(`${SUPABASE_REST_URL}?select=*`, {
           method: 'GET',
-          headers: REST_HEADERS
+          headers: BASE_HEADERS
         });
 
         if (!res.ok) {
@@ -794,47 +795,37 @@
         }
 
         const data = await res.json();
-        allTaverns = Array.isArray(data) ? data : [];
-        renderTaverns();
+        allPubs = Array.isArray(data) ? data : [];
+        renderPubs();
       } catch (err) {
         console.error('Supabase fetch error:', err);
-        pubListEl.innerHTML = `<div class="status-banner error">Could not load taverns from Supabase.<br><small>${escapeHtml(err.message || String(err))}</small></div>`;
+        pubListEl.innerHTML = `
+          <div class="status-banner error">
+            <strong>Could not load taverns from Supabase.</strong><br/>
+            ${escapeHtml(err.message || 'Check connection and try again.')}
+          </div>
+        `;
       }
     }
 
-    function formatTimeAgo(dateStr) {
-      if (!dateStr) return 'Uncharted';
-      const parsed = new Date(dateStr);
-      if (Number.isNaN(parsed.getTime())) return String(dateStr);
-      const diffMs = Date.now() - parsed.getTime();
-      const mins = Math.floor(diffMs / 60000);
-      if (mins < 60) return `${Math.max(1, mins)}m ago`;
-      const hrs = Math.floor(mins / 60);
-      if (hrs < 24) return `${hrs}h ago`;
-      const days = Math.floor(hrs / 24);
-      return `${days}d ago`;
-    }
-
-    function renderTaverns() {
+    function renderPubs() {
       const q = searchQuery.trim().toLowerCase();
-      const filtered = allTaverns
-        .filter((t) => selectedArea === 'All Belfast' || t.area === selectedArea)
-        .filter((t) => {
+      const filtered = allPubs
+        .filter((p) => selectedDistrict === 'All Belfast' || p.area === selectedDistrict)
+        .filter((p) => {
           if (!q) return true;
           return (
-            (t.pub_name && t.pub_name.toLowerCase().includes(q)) ||
-            (t.drink_name && t.drink_name.toLowerCase().includes(q)) ||
-            (t.area && t.area.toLowerCase().includes(q)) ||
-            (t.postcode && t.postcode.toLowerCase().includes(q))
+            (p.pub_name && p.pub_name.toLowerCase().includes(q)) ||
+            (p.drink_name && p.drink_name.toLowerCase().includes(q)) ||
+            (p.area && p.area.toLowerCase().includes(q)) ||
+            (p.postcode && p.postcode.toLowerCase().includes(q))
           );
         })
         .sort((a, b) => {
-          const hasA = a.price != null && !Number.isNaN(Number(a.price));
-          const hasB = b.price != null && !Number.isNaN(Number(b.price));
-          if (hasA && hasB) return Number(a.price) - Number(b.price);
-          if (hasA) return -1;
-          if (hasB) return 1;
-          return String(a.pub_name || '').localeCompare(String(b.pub_name || ''));
+          const pa = a.price != null ? Number(a.price) : 999;
+          const pb = b.price != null ? Number(b.price) : 999;
+          if (pa !== pb) return pa - pb;
+          return (a.pub_name || '').localeCompare(b.pub_name || '');
         });
 
       pubListEl.innerHTML = '';
@@ -842,40 +833,37 @@
       if (filtered.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'status-banner';
-        empty.textContent = allTaverns.length === 0
-          ? 'No taverns found in Supabase yet. Tap + to chart one.'
-          : 'No taverns match your filter. Tap + to chart one.';
+        empty.textContent = allPubs.length === 0
+          ? 'No taverns found in your Supabase "taverns" table yet. Tap + to chart one.'
+          : 'No taverns match your search or area filter.';
         pubListEl.appendChild(empty);
         return;
       }
 
-      filtered.forEach((tavern) => {
+      filtered.forEach((pub) => {
         const card = document.createElement('div');
         card.className = 'pub-card';
-        card.addEventListener('click', () => openLogModal(tavern));
+        card.addEventListener('click', () => openLogModal(pub));
 
-        const hasPrice = tavern.price != null && !Number.isNaN(Number(tavern.price));
-        const priceNum = hasPrice ? Number(tavern.price) : null;
-
+        const priceNum = pub.price != null ? Number(pub.price) : null;
         let badgeClass = 'unlogged';
         let badgeText = 'Uncharted';
-        if (priceNum !== null) {
+        if (priceNum !== null && !Number.isNaN(priceNum)) {
           badgeClass = priceNum < 5.0 ? 'under5' : 'over5';
           badgeText = `£${priceNum.toFixed(2)}`;
         }
 
-        const drinkText = tavern.drink_name ? escapeHtml(tavern.drink_name) : 'No pint logged';
-        const timeText = hasPrice ? escapeHtml(formatTimeAgo(tavern.last_updated)) : 'Tap to log';
+        const areaText = escapeHtml(pub.area || 'Belfast');
+        const drinkText = pub.drink_name
+          ? `<span>•</span><span class="pub-drink">${escapeHtml(pub.drink_name)}</span>`
+          : '';
 
         card.innerHTML = `
           <div class="pub-info">
-            <div class="pub-name">${escapeHtml(tavern.pub_name)}</div>
+            <div class="pub-name">${escapeHtml(pub.pub_name)}</div>
             <div class="pub-meta">
-              <span>${escapeHtml(tavern.area || 'Belfast')}${tavern.postcode ? ` (${escapeHtml(tavern.postcode)})` : ''}</span>
-              <span>•</span>
-              <span>${drinkText}</span>
-              <span>•</span>
-              <span>${timeText}</span>
+              <span>${areaText}</span>
+              ${drinkText}
             </div>
           </div>
           <div class="price-badge ${badgeClass}">${badgeText}</div>
@@ -885,17 +873,17 @@
     }
 
     function escapeHtml(str) {
-      return String(str ?? '')
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    // ================= SEARCH & AREA FILTERS =================
+    // ================= SEARCH & DISTRICT FILTERS =================
     document.getElementById('search-input').addEventListener('input', (e) => {
       searchQuery = e.target.value;
-      renderTaverns();
+      renderPubs();
     });
 
     document.getElementById('district-pills').addEventListener('click', (e) => {
@@ -903,25 +891,25 @@
       if (!btn) return;
       document.querySelectorAll('.pill').forEach((p) => p.classList.remove('active'));
       btn.classList.add('active');
-      selectedArea = btn.dataset.area;
-      renderTaverns();
+      selectedDistrict = btn.dataset.district;
+      renderPubs();
     });
 
     document.getElementById('btn-refresh').addEventListener('click', () => {
       pubListEl.innerHTML = '<div class="status-banner">Scouting Belfast taverns...</div>';
-      fetchTaverns();
+      fetchPubs();
     });
 
     // ================= MODALS =================
     const logModal = document.getElementById('log-modal');
     const addModal = document.getElementById('add-modal');
 
-    function openLogModal(tavern) {
-      document.getElementById('log-pub-id').value = tavern.id;
-      document.getElementById('log-modal-title').textContent = tavern.pub_name;
-      document.getElementById('log-modal-area').textContent = `${tavern.area || 'Belfast'}${tavern.postcode ? ` • ${tavern.postcode}` : ''}`;
-      document.getElementById('log-price-input').value = tavern.price != null ? Number(tavern.price).toFixed(2) : '';
-      document.getElementById('log-drink-input').value = tavern.drink_name || 'Guinness';
+    function openLogModal(pub) {
+      document.getElementById('log-pub-id').value = pub.id;
+      document.getElementById('log-modal-title').textContent = pub.pub_name;
+      document.getElementById('log-modal-district').textContent = pub.area || 'Belfast';
+      document.getElementById('log-price-input').value = pub.price != null ? Number(pub.price).toFixed(2) : '';
+      document.getElementById('log-drink-input').value = pub.drink_name || 'Guinness';
       logModal.classList.add('open');
     }
 
@@ -930,29 +918,30 @@
 
     document.getElementById('log-price-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const id = Number(document.getElementById('log-pub-id').value);
+      const id = document.getElementById('log-pub-id').value;
       const price = parseFloat(document.getElementById('log-price-input').value);
       const drink_name = document.getElementById('log-drink-input').value.trim() || 'Guinness';
       if (Number.isNaN(price) || price < 2.5 || price > 12.0) return;
 
+      const idx = allPubs.findIndex((p) => String(p.id) === String(id));
+      const currentConfirmations = idx !== -1 && allPubs[idx].confirmations ? Number(allPubs[idx].confirmations) : 0;
+      const nextConfirmations = currentConfirmations + 1;
       const nowIso = new Date().toISOString();
-      const idx = allTaverns.findIndex((t) => Number(t.id) === id);
-      const nextConfirmations = idx !== -1 ? (Number(allTaverns[idx].confirmations) || 0) + 1 : 1;
 
       if (idx !== -1) {
-        allTaverns[idx].price = price;
-        allTaverns[idx].drink_name = drink_name;
-        allTaverns[idx].last_updated = nowIso;
-        allTaverns[idx].confirmations = nextConfirmations;
+        allPubs[idx].price = price;
+        allPubs[idx].drink_name = drink_name;
+        allPubs[idx].last_updated = nowIso;
+        allPubs[idx].confirmations = nextConfirmations;
       }
       logModal.classList.remove('open');
-      renderTaverns();
+      renderPubs();
 
       try {
-        const res = await fetch(`${SUPABASE_REST_URL}?id=eq.${id}`, {
+        const res = await fetch(`${SUPABASE_REST_URL}?id=eq.${encodeURIComponent(id)}`, {
           method: 'PATCH',
           headers: {
-            ...REST_HEADERS,
+            ...BASE_HEADERS,
             'Prefer': 'return=representation'
           },
           body: JSON.stringify({
@@ -969,17 +958,16 @@
         } else {
           const updated = await res.json();
           if (!updated || updated.length === 0) {
-            alert('Price was not saved in Supabase (0 rows updated).');
+            alert('Database did not save the update. Check Row-Level Security (UPDATE policy) on the "taverns" table.');
           }
         }
       } catch (err) {
-        alert(`Network error saving price: ${err.message}`);
+        alert(`Supabase network error: ${err.message}`);
       }
     });
 
     document.getElementById('btn-add-pub').addEventListener('click', () => {
       document.getElementById('new-pub-name').value = '';
-      document.getElementById('new-pub-postcode').value = '';
       document.getElementById('new-pub-price').value = '';
       addModal.classList.add('open');
     });
@@ -990,8 +978,7 @@
     document.getElementById('add-pub-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const pub_name = document.getElementById('new-pub-name').value.trim();
-      const area = document.getElementById('new-pub-area').value;
-      const postcode = document.getElementById('new-pub-postcode').value.trim() || null;
+      const area = document.getElementById('new-pub-district').value;
       const rawPrice = document.getElementById('new-pub-price').value;
       const price = rawPrice ? parseFloat(rawPrice) : null;
       if (!pub_name) return;
@@ -999,7 +986,6 @@
       const payload = {
         pub_name,
         area,
-        postcode,
         price,
         drink_name: price !== null ? 'Guinness' : null,
         last_updated: price !== null ? new Date().toISOString() : null,
@@ -1012,24 +998,24 @@
         const res = await fetch(SUPABASE_REST_URL, {
           method: 'POST',
           headers: {
-            ...REST_HEADERS,
+            ...BASE_HEADERS,
             'Prefer': 'return=representation'
           },
-          body: JSON.stringify([payload])
+          body: JSON.stringify(payload)
         });
 
         if (!res.ok) {
           const errText = await res.text();
           alert(`Supabase insert error (${res.status}): ${errText}`);
         }
-        await fetchTaverns();
+        await fetchPubs();
       } catch (err) {
-        alert(`Network error adding tavern: ${err.message}`);
+        alert(`Supabase network error: ${err.message}`);
       }
     });
 
     // Initial load
-    fetchTaverns();
+    fetchPubs();
   </script>
 </body>
 
