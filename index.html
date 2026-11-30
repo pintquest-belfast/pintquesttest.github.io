@@ -169,7 +169,7 @@
     #begin-quest-btn {
       position: relative;
       z-index: 6;
-      background: none;
+      background: transparent;
       border: none;
       cursor: pointer;
       padding: 8px;
@@ -188,7 +188,12 @@
       max-width: 395px;
       height: auto;
       display: block;
+      mix-blend-mode: multiply;
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
+    }
+
+    #begin-btn-img.transparent-ready {
+      mix-blend-mode: normal;
     }
 
     .splash-spacer {
@@ -559,7 +564,6 @@
 </head>
 
 <body>
-  <!-- ================= SPLASH SCREEN ================= -->
   <section id="splash-screen" aria-label="Welcome to Pint Quest">
     <video id="splash-bg" autoplay loop muted playsinline>
       <source src="meadow-bg.mp4" type="video/mp4" />
@@ -581,7 +585,6 @@
     <div class="splash-spacer"></div>
   </section>
 
-  <!-- ================= MAIN APP VIEW ================= -->
   <div id="app-view">
     <header class="app-header">
       <div class="header-top-row">
@@ -622,7 +625,6 @@
     </main>
   </div>
 
-  <!-- ================= LOG PRICE MODAL ================= -->
   <div class="modal-backdrop" id="log-modal">
     <div class="modal-card">
       <h2 class="modal-title" id="log-modal-title">Log Pint Price</h2>
@@ -648,7 +650,6 @@
     </div>
   </div>
 
-  <!-- ================= ADD PUB MODAL ================= -->
   <div class="modal-backdrop" id="add-modal">
     <div class="modal-card">
       <h2 class="modal-title">Chart New Tavern</h2>
@@ -696,15 +697,16 @@
         const d = imgData.data;
         for (let i = 0; i < d.length; i += 4) {
           const r = d[i], g = d[i + 1], b = d[i + 2];
-          if (r > 235 && g > 235 && b > 235) {
+          if (r > 230 && g > 230 && b > 230) {
             d[i + 3] = 0;
-          } else if (r > 210 && g > 210 && b > 210) {
+          } else if (r > 195 && g > 195 && b > 195) {
             const avg = (r + g + b) / 3;
-            d[i + 3] = Math.max(0, Math.round((245 - avg) * 7));
+            d[i + 3] = Math.max(0, Math.round((240 - avg) * 5.5));
           }
         }
         ctx.putImageData(imgData, 0, 0);
         imgEl.src = canvas.toDataURL('image/png');
+        imgEl.classList.add('transparent-ready');
       } catch (e) {
         imgEl.style.mixBlendMode = 'multiply';
       }
@@ -934,16 +936,22 @@
       logModal.classList.remove('open');
       renderPubs();
 
-      if (!supabaseClient) return;
-      try {
-        const { error } = await supabaseClient
-          .from('pubs')
-          .update({ price, drink, updated_at: new Date().toISOString() })
-          .eq('id', id);
+      if (supabaseClient) {
+        try {
+          const { error } = await supabaseClient
+            .from('pubs')
+            .update({ price, drink, updated_at: new Date().toISOString() })
+            .eq('id', id);
 
-        if (error) console.error('Supabase update error:', error);
-      } catch (err) {
-        console.error('Supabase update failed:', err);
+          if (error) {
+            console.error('Supabase update error:', error);
+            alert('Database save error: ' + error.message);
+          } else {
+            fetchPubs();
+          }
+        } catch (err) {
+          console.error('Supabase update failed:', err);
+        }
       }
     });
 
@@ -976,16 +984,21 @@
       addModal.classList.remove('open');
       renderPubs();
 
-      if (!supabaseClient) return;
-      try {
-        const { error } = await supabaseClient
-          .from('pubs')
-          .insert([{ name, district, price, drink: 'Guinness' }]);
+      if (supabaseClient) {
+        try {
+          const { error } = await supabaseClient
+            .from('pubs')
+            .insert([{ name, district, price, drink: 'Guinness' }]);
 
-        if (error) console.error('Supabase insert error:', error);
-        fetchPubs();
-      } catch (err) {
-        console.error('Supabase insert failed:', err);
+          if (error) {
+            console.error('Supabase insert error:', error);
+            alert('Database insert error: ' + error.message);
+          } else {
+            fetchPubs();
+          }
+        } catch (err) {
+          console.error('Supabase insert failed:', err);
+        }
       }
     });
 
