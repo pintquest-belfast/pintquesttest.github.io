@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Pint Quest — Belfast</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,7 +14,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
 
   <style>
     :root {
@@ -41,7 +45,8 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html,
+    body {
       height: 100%;
       width: 100%;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -465,8 +470,15 @@
     }
 
     @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+      from {
+        transform: translateY(24px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
     }
 
     .modal-title {
@@ -542,6 +554,14 @@
     }
   </style>
 </head>
+
+<script src="https://jsdelivr.net"></script>
+<script>
+  const SUPABASE_URL = 'https://supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_0ZLWj5cEcjnaRhQjOj3flA_m8uP-6iR';
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+</script>
+
 <body>
 
   <!-- ================= SPLASH SCREEN ================= -->
@@ -553,7 +573,8 @@
     <div class="splash-top-card">
       <div class="splash-eyebrow">Belfast Compendium</div>
       <h1 class="splash-title">Pint Quest</h1>
-      <p class="splash-subtitle">Chart the realm of Belfast, log pint prices and uncover noble taverns pouring under £5.</p>
+      <p class="splash-subtitle">Chart the realm of Belfast, log pint prices and uncover noble taverns pouring under £5.
+      </p>
     </div>
 
     <div class="quest-stage">
@@ -575,9 +596,12 @@
           <h1 class="header-title">Pint Quest</h1>
         </div>
         <div class="header-actions">
-          <button id="btn-home" class="icon-btn" type="button" title="Return to Splash" aria-label="Return to Splash">⚔</button>
-          <button id="btn-refresh" class="icon-btn" type="button" title="Refresh Prices" aria-label="Refresh Prices">↻</button>
-          <button id="btn-add-pub" class="icon-btn primary" type="button" title="Chart New Tavern" aria-label="Chart New Tavern">+</button>
+          <button id="btn-home" class="icon-btn" type="button" title="Return to Splash"
+            aria-label="Return to Splash">⚔</button>
+          <button id="btn-refresh" class="icon-btn" type="button" title="Refresh Prices"
+            aria-label="Refresh Prices">↻</button>
+          <button id="btn-add-pub" class="icon-btn primary" type="button" title="Chart New Tavern"
+            aria-label="Chart New Tavern">+</button>
         </div>
       </div>
 
@@ -614,11 +638,13 @@
         <input type="hidden" id="log-pub-id" />
         <div class="form-group">
           <label for="log-price-input">Pint Price (£2.50 – £12.00)</label>
-          <input id="log-price-input" type="number" step="0.05" min="2.50" max="12.00" placeholder="e.g. 4.80" required />
+          <input id="log-price-input" type="number" step="0.05" min="2.50" max="12.00" placeholder="e.g. 4.80"
+            required />
         </div>
         <div class="form-group">
           <label for="log-drink-input">Drink Logged</label>
-          <input id="log-drink-input" type="text" value="Guinness" placeholder="e.g. Guinness, Harp, Tennent's" required />
+          <input id="log-drink-input" type="text" value="Guinness" placeholder="e.g. Guinness, Harp, Tennent's"
+            required />
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-cancel" id="close-log-modal">Cancel</button>
@@ -695,7 +721,7 @@
       const el = document.getElementById(id);
       if (el) {
         if (el.complete) makeWhiteTransparent(el);
-        else el.addEventListener('load', () => makeWhiteTransparent(el), { once: true });
+        else el.addEventListener('load', () => makeWhiteTransparent(el), {once: true});
       }
     });
 
@@ -707,7 +733,7 @@
     const splashVideo = document.getElementById('splash-bg');
 
     if (splashVideo) {
-      splashVideo.play().catch(() => {});
+      splashVideo.play().catch(() => { });
     }
 
     beginBtn.addEventListener('click', () => {
@@ -721,7 +747,7 @@
       swordLayer.classList.remove('active');
       splashScreen.classList.remove('fade-out');
       if (splashVideo) {
-        splashVideo.play().catch(() => {});
+        splashVideo.play().catch(() => { });
       }
     });
 
@@ -730,17 +756,17 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqd2ZiZ3dwdHdvYnB0ZnVidmN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5MTM4NzgsImV4cCI6MjA4ODQ4OTg3OH0.aH0E1a4zN7-7S7q_B78eT3X0R0R2q4g9w3a7s0K9g2s';
 
     const FALLBACK_PUBS = [
-      { id: 1, name: "Maddens Bar", district: "City Centre", price: 4.80, drink: "Guinness", updated_at: "Today" },
-      { id: 2, name: "The Garrick", district: "City Centre", price: 5.40, drink: "Guinness", updated_at: "Today" },
-      { id: 3, name: "Kelly's Cellars", district: "City Centre", price: 5.50, drink: "Guinness", updated_at: "Yesterday" },
-      { id: 4, name: "The Duke of York", district: "Cathedral Quarter", price: 6.20, drink: "Guinness", updated_at: "Today" },
-      { id: 5, name: "Sunflower Public House", district: "Cathedral Quarter", price: 5.30, drink: "Guinness", updated_at: "Today" },
-      { id: 6, name: "The Bot (Botanic Inn)", district: "Queen's Quarter", price: 4.75, drink: "Tennent's", updated_at: "Today" },
-      { id: 7, name: "Lavery's", district: "Queen's Quarter", price: 5.20, drink: "Guinness", updated_at: "2d ago" },
-      { id: 8, name: "The Hatfield House", district: "Ormeau", price: 4.65, drink: "Guinness", updated_at: "Today" },
-      { id: 9, name: "Pavilion Bar", district: "Ormeau", price: 5.10, drink: "Guinness", updated_at: "Yesterday" },
-      { id: 10, name: "The Felons Club", district: "West Belfast", price: 4.30, drink: "Guinness", updated_at: "Today" },
-      { id: 11, name: "The Boundary", district: "East Belfast", price: 4.85, drink: "Harp", updated_at: "Today" }
+      {id: 1, name: "Maddens Bar", district: "City Centre", price: 4.80, drink: "Guinness", updated_at: "Today"},
+      {id: 2, name: "The Garrick", district: "City Centre", price: 5.40, drink: "Guinness", updated_at: "Today"},
+      {id: 3, name: "Kelly's Cellars", district: "City Centre", price: 5.50, drink: "Guinness", updated_at: "Yesterday"},
+      {id: 4, name: "The Duke of York", district: "Cathedral Quarter", price: 6.20, drink: "Guinness", updated_at: "Today"},
+      {id: 5, name: "Sunflower Public House", district: "Cathedral Quarter", price: 5.30, drink: "Guinness", updated_at: "Today"},
+      {id: 6, name: "The Bot (Botanic Inn)", district: "Queen's Quarter", price: 4.75, drink: "Tennent's", updated_at: "Today"},
+      {id: 7, name: "Lavery's", district: "Queen's Quarter", price: 5.20, drink: "Guinness", updated_at: "2d ago"},
+      {id: 8, name: "The Hatfield House", district: "Ormeau", price: 4.65, drink: "Guinness", updated_at: "Today"},
+      {id: 9, name: "Pavilion Bar", district: "Ormeau", price: 5.10, drink: "Guinness", updated_at: "Yesterday"},
+      {id: 10, name: "The Felons Club", district: "West Belfast", price: 4.30, drink: "Guinness", updated_at: "Today"},
+      {id: 11, name: "The Boundary", district: "East Belfast", price: 4.85, drink: "Harp", updated_at: "Today"}
     ];
 
     let allPubs = [];
@@ -879,7 +905,7 @@
     }
 
     document.getElementById('close-log-modal').addEventListener('click', () => logModal.classList.remove('open'));
-    logModal.addEventListener('click', (e) => { if (e.target === logModal) logModal.classList.remove('open'); });
+    logModal.addEventListener('click', (e) => {if (e.target === logModal) logModal.classList.remove('open');});
 
     document.getElementById('log-price-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -905,9 +931,9 @@
             Authorization: `Bearer ${SUPABASE_KEY}`,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ price, drink, updated_at: new Date().toISOString() })
+          body: JSON.stringify({price, drink, updated_at: new Date().toISOString()})
         });
-      } catch (err) {}
+      } catch (err) { }
     });
 
     document.getElementById('btn-add-pub').addEventListener('click', () => {
@@ -917,7 +943,7 @@
     });
 
     document.getElementById('close-add-modal').addEventListener('click', () => addModal.classList.remove('open'));
-    addModal.addEventListener('click', (e) => { if (e.target === addModal) addModal.classList.remove('open'); });
+    addModal.addEventListener('click', (e) => {if (e.target === addModal) addModal.classList.remove('open');});
 
     document.getElementById('add-pub-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -947,14 +973,15 @@
             Authorization: `Bearer ${SUPABASE_KEY}`,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ name, district, price, drink: 'Guinness' })
+          body: JSON.stringify({name, district, price, drink: 'Guinness'})
         });
         fetchPubs();
-      } catch (err) {}
+      } catch (err) { }
     });
 
     // Initial load
     fetchPubs();
   </script>
 </body>
+
 </html>
