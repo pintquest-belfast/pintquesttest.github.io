@@ -569,6 +569,7 @@
 </head>
 
 <body>
+  <!-- ================= SPLASH SCREEN ================= -->
   <section id="splash-screen" aria-label="Welcome to Pint Quest">
     <video id="splash-bg" autoplay loop muted playsinline>
       <source src="meadow-bg.mp4" type="video/mp4" />
@@ -591,6 +592,7 @@
     <div class="splash-spacer"></div>
   </section>
 
+  <!-- ================= MAIN APP VIEW ================= -->
   <div id="app-view">
     <header class="app-header">
       <div class="header-top-row">
@@ -631,6 +633,7 @@
     </main>
   </div>
 
+  <!-- ================= LOG PRICE MODAL ================= -->
   <div class="modal-backdrop" id="log-modal">
     <div class="modal-card">
       <h2 class="modal-title" id="log-modal-title">Log Pint Price</h2>
@@ -656,6 +659,7 @@
     </div>
   </div>
 
+  <!-- ================= ADD TAVERN MODAL ================= -->
   <div class="modal-backdrop" id="add-modal">
     <div class="modal-card">
       <h2 class="modal-title">Chart New Tavern</h2>
@@ -705,9 +709,9 @@
           const r = d[i], g = d[i + 1], b = d[i + 2];
           if (r > 220 && g > 220 && b > 220) {
             d[i + 3] = 0;
-          } else if (r > 195 && g > 195 && b > 195) {
+          } else if (r > 190 && g > 190 && b > 190) {
             const avg = (r + g + b) / 3;
-            d[i + 3] = Math.max(0, Math.round((230 - avg) * 7));
+            d[i + 3] = Math.max(0, Math.round((225 - avg) * 7));
           }
         }
         ctx.putImageData(imgData, 0, 0);
@@ -743,13 +747,13 @@
         splashScreen.classList.add('fade-out');
         setTimeout(() => {
           splashScreen.style.display = 'none';
-        }, 650);
+        }, 700);
       }, 850);
     });
 
     homeBtn.addEventListener('click', () => {
-      swordLayer.classList.remove('active');
       splashScreen.style.display = 'flex';
+      swordLayer.classList.remove('active');
       requestAnimationFrame(() => {
         splashScreen.classList.remove('fade-out');
       });
@@ -758,9 +762,10 @@
       }
     });
 
-    // ================= SUPABASE & PUB DATA (NO FAKE FALLBACKS) =================
+    // ================= SUPABASE & TAVERN DATA =================
     const SUPABASE_URL = 'https://mrlrcifsvmwmdscvbtog.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_0ZLWj5cEcjnaRhQjOj3flA_m8uP-6iR';
+    const TABLE_NAME = 'taverns';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let allPubs = [];
@@ -770,19 +775,22 @@
     const pubListEl = document.getElementById('pub-list');
 
     async function fetchPubs() {
-      pubListEl.innerHTML = '<div class="status-banner">Scouting Belfast taverns from Supabase...</div>';
+      pubListEl.innerHTML = '<div class="status-banner">Scouting Belfast taverns...</div>';
       try {
         const { data, error } = await supabaseClient
-          .from('pubs')
+          .from(TABLE_NAME)
           .select('*')
           .order('price', { ascending: true, nullsFirst: false });
 
-        if (error) throw error;
+        if (error) {
+          pubListEl.innerHTML = `<div class="status-banner error"><strong>Supabase Read Error:</strong> ${escapeHtml(error.message)}<br><small>Check that the "taverns" table has a public SELECT RLS policy.</small></div>`;
+          return;
+        }
+
         allPubs = Array.isArray(data) ? data : [];
         renderPubs();
       } catch (err) {
-        console.error('Supabase fetch error:', err);
-        pubListEl.innerHTML = `<div class="status-banner error"><strong>Could not load Supabase table:</strong><br>${escapeHtml(err.message || 'Check RLS SELECT policy on pubs table')}</div>`;
+        pubListEl.innerHTML = `<div class="status-banner error"><strong>Connection Error:</strong> ${escapeHtml(err.message)}</div>`;
       }
     }
 
@@ -822,7 +830,7 @@
         const empty = document.createElement('div');
         empty.className = 'status-banner';
         empty.textContent = allPubs.length === 0
-          ? 'Your Supabase pubs table is currently empty (or blocked by RLS SELECT policy). Tap + to chart a tavern.'
+          ? 'No taverns found in your Supabase "taverns" table yet. Tap + to chart one.'
           : 'No taverns match your search yet. Tap + to chart one.';
         pubListEl.appendChild(empty);
         return;
@@ -849,7 +857,7 @@
               <span>•</span>
               <span>${escapeHtml(pub.drink || 'Guinness')}</span>
               <span>•</span>
-              <span>${escapeHtml(formatTimeAgo(pub.updated_at))}</span>
+              <span>${escapeHtml(priceNum !== null ? formatTimeAgo(pub.updated_at) : 'Tap to log £')}</span>
             </div>
           </div>
           <div class="price-badge ${badgeClass}">${badgeText}</div>
@@ -913,19 +921,22 @@
 
       try {
         const { data, error } = await supabaseClient
-          .from('pubs')
+          .from(TABLE_NAME)
           .update({ price, drink, updated_at: new Date().toISOString() })
           .eq('id', id)
           .select();
 
         if (error) {
-          alert('Database update error: ' + error.message);
-        } else if (!data || data.length === 0) {
-          alert('Supabase blocked the update (0 rows updated). Add an UPDATE policy for anon/public on the pubs table.');
+          alert('Database save error: ' + error.message);
+          return;
+        }
+        if (!data || data.length === 0) {
+          alert('Price was not saved in Supabase. Check that your "taverns" table has an UPDATE RLS policy enabled for anon/public.');
+          return;
         }
         await fetchPubs();
       } catch (err) {
-        alert('Database update failed: ' + err.message);
+        alert('Database save failed: ' + err.message);
       }
     });
 
@@ -949,16 +960,22 @@
       addModal.classList.remove('open');
 
       try {
-        const { error } = await supabaseClient
-          .from('pubs')
-          .insert([{ name, district, price, drink: 'Guinness' }]);
+        const { data, error } = await supabaseClient
+          .from(TABLE_NAME)
+          .insert([{ name, district, price, drink: 'Guinness' }])
+          .select();
 
         if (error) {
-          alert('Database insert error: ' + error.message);
+          alert('Could not add tavern: ' + error.message);
+          return;
+        }
+        if (!data || data.length === 0) {
+          alert('Tavern was not added. Check that your "taverns" table has an INSERT RLS policy enabled for anon/public.');
+          return;
         }
         await fetchPubs();
       } catch (err) {
-        alert('Database insert failed: ' + err.message);
+        alert('Could not add tavern: ' + err.message);
       }
     });
 
