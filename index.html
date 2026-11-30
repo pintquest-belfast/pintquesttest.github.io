@@ -157,6 +157,7 @@
       opacity: 0;
       z-index: 2;
       pointer-events: none;
+      mix-blend-mode: multiply;
       transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
       filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.28));
     }
@@ -190,10 +191,6 @@
       display: block;
       mix-blend-mode: multiply;
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
-    }
-
-    #begin-btn-img.transparent-ready {
-      mix-blend-mode: normal;
     }
 
     .splash-spacer {
@@ -369,6 +366,14 @@
       padding: 28px 16px;
       color: var(--text-muted);
       font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .status-banner.error {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      border-radius: 14px;
     }
 
     .pub-card {
@@ -572,7 +577,8 @@
     <div class="splash-top-card">
       <div class="splash-eyebrow">Belfast Compendium</div>
       <h1 class="splash-title">Pint Quest</h1>
-      <p class="splash-subtitle">Chart the realm of Belfast, log pint prices and uncover noble taverns pouring under £5.</p>
+      <p class="splash-subtitle">Chart the realm of Belfast, log pint prices and uncover noble taverns pouring under £5.
+      </p>
     </div>
 
     <div class="quest-stage">
@@ -697,16 +703,16 @@
         const d = imgData.data;
         for (let i = 0; i < d.length; i += 4) {
           const r = d[i], g = d[i + 1], b = d[i + 2];
-          if (r > 230 && g > 230 && b > 230) {
+          if (r > 220 && g > 220 && b > 220) {
             d[i + 3] = 0;
           } else if (r > 195 && g > 195 && b > 195) {
             const avg = (r + g + b) / 3;
-            d[i + 3] = Math.max(0, Math.round((240 - avg) * 5.5));
+            d[i + 3] = Math.max(0, Math.round((230 - avg) * 7));
           }
         }
         ctx.putImageData(imgData, 0, 0);
         imgEl.src = canvas.toDataURL('image/png');
-        imgEl.classList.add('transparent-ready');
+        imgEl.style.mixBlendMode = 'normal';
       } catch (e) {
         imgEl.style.mixBlendMode = 'multiply';
       }
@@ -731,53 +737,31 @@
       splashVideo.play().catch(() => { });
     }
 
-    if (beginBtn) {
-      beginBtn.addEventListener('click', () => {
-        if (swordLayer) swordLayer.classList.add('active');
+    beginBtn.addEventListener('click', () => {
+      swordLayer.classList.add('active');
+      setTimeout(() => {
+        splashScreen.classList.add('fade-out');
         setTimeout(() => {
-          if (splashScreen) {
-            splashScreen.classList.add('fade-out');
-            setTimeout(() => {
-              splashScreen.style.display = 'none';
-            }, 680);
-          }
-        }, 850);
-      });
-    }
+          splashScreen.style.display = 'none';
+        }, 650);
+      }, 850);
+    });
 
-    if (homeBtn) {
-      homeBtn.addEventListener('click', () => {
-        if (swordLayer) swordLayer.classList.remove('active');
-        if (splashScreen) {
-          splashScreen.style.display = 'flex';
-          requestAnimationFrame(() => {
-            splashScreen.classList.remove('fade-out');
-          });
-        }
-        if (splashVideo) {
-          splashVideo.play().catch(() => { });
-        }
+    homeBtn.addEventListener('click', () => {
+      swordLayer.classList.remove('active');
+      splashScreen.style.display = 'flex';
+      requestAnimationFrame(() => {
+        splashScreen.classList.remove('fade-out');
       });
-    }
+      if (splashVideo) {
+        splashVideo.play().catch(() => { });
+      }
+    });
 
-    // ================= SUPABASE & PUB DATA =================
+    // ================= SUPABASE & PUB DATA (NO FAKE FALLBACKS) =================
     const SUPABASE_URL = 'https://mrlrcifsvmwmdscvbtog.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_0ZLWj5cEcjnaRhQjOj3flA_m8uP-6iR';
-    const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-
-    const FALLBACK_PUBS = [
-      { id: 1, name: "Maddens Bar", district: "City Centre", price: 4.80, drink: "Guinness", updated_at: "Today" },
-      { id: 2, name: "The Garrick", district: "City Centre", price: 5.40, drink: "Guinness", updated_at: "Today" },
-      { id: 3, name: "Kelly's Cellars", district: "City Centre", price: 5.50, drink: "Guinness", updated_at: "Yesterday" },
-      { id: 4, name: "The Duke of York", district: "Cathedral Quarter", price: 6.20, drink: "Guinness", updated_at: "Today" },
-      { id: 5, name: "Sunflower Public House", district: "Cathedral Quarter", price: 5.30, drink: "Guinness", updated_at: "Today" },
-      { id: 6, name: "The Bot (Botanic Inn)", district: "Queen's Quarter", price: 4.75, drink: "Tennent's", updated_at: "Today" },
-      { id: 7, name: "Lavery's", district: "Queen's Quarter", price: 5.20, drink: "Guinness", updated_at: "2d ago" },
-      { id: 8, name: "The Hatfield House", district: "Ormeau", price: 4.65, drink: "Guinness", updated_at: "Today" },
-      { id: 9, name: "Pavilion Bar", district: "Ormeau", price: 5.10, drink: "Guinness", updated_at: "Yesterday" },
-      { id: 10, name: "The Felons Club", district: "West Belfast", price: 4.30, drink: "Guinness", updated_at: "Today" },
-      { id: 11, name: "The Boundary", district: "East Belfast", price: 4.85, drink: "Harp", updated_at: "Today" }
-    ];
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let allPubs = [];
     let selectedDistrict = 'All Belfast';
@@ -786,11 +770,7 @@
     const pubListEl = document.getElementById('pub-list');
 
     async function fetchPubs() {
-      if (!supabaseClient) {
-        allPubs = [...FALLBACK_PUBS];
-        renderPubs();
-        return;
-      }
+      pubListEl.innerHTML = '<div class="status-banner">Scouting Belfast taverns from Supabase...</div>';
       try {
         const { data, error } = await supabaseClient
           .from('pubs')
@@ -798,16 +778,16 @@
           .order('price', { ascending: true, nullsFirst: false });
 
         if (error) throw error;
-        allPubs = Array.isArray(data) && data.length > 0 ? data : FALLBACK_PUBS;
+        allPubs = Array.isArray(data) ? data : [];
+        renderPubs();
       } catch (err) {
         console.error('Supabase fetch error:', err);
-        allPubs = [...FALLBACK_PUBS];
+        pubListEl.innerHTML = `<div class="status-banner error"><strong>Could not load Supabase table:</strong><br>${escapeHtml(err.message || 'Check RLS SELECT policy on pubs table')}</div>`;
       }
-      renderPubs();
     }
 
     function formatTimeAgo(dateStr) {
-      if (!dateStr) return 'Recently';
+      if (!dateStr) return 'Uncharted';
       if (!dateStr.includes('T') && !dateStr.includes('-')) return dateStr;
       const diffMs = Date.now() - new Date(dateStr).getTime();
       const mins = Math.floor(diffMs / 60000);
@@ -841,7 +821,9 @@
       if (filtered.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'status-banner';
-        empty.textContent = 'No taverns match your search yet. Tap + to chart one.';
+        empty.textContent = allPubs.length === 0
+          ? 'Your Supabase pubs table is currently empty (or blocked by RLS SELECT policy). Tap + to chart a tavern.'
+          : 'No taverns match your search yet. Tap + to chart one.';
         pubListEl.appendChild(empty);
         return;
       }
@@ -853,7 +835,7 @@
 
         const priceNum = pub.price != null ? Number(pub.price) : null;
         let badgeClass = 'unlogged';
-        let badgeText = 'Log £';
+        let badgeText = 'Uncharted';
         if (priceNum !== null && !Number.isNaN(priceNum)) {
           badgeClass = priceNum < 5.0 ? 'under5' : 'over5';
           badgeText = `£${priceNum.toFixed(2)}`;
@@ -900,7 +882,6 @@
     });
 
     document.getElementById('btn-refresh').addEventListener('click', () => {
-      pubListEl.innerHTML = '<div class="status-banner">Scouting Belfast taverns...</div>';
       fetchPubs();
     });
 
@@ -922,36 +903,29 @@
 
     document.getElementById('log-price-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const id = Number(document.getElementById('log-pub-id').value);
+      const rawId = document.getElementById('log-pub-id').value;
+      const id = isNaN(Number(rawId)) ? rawId : Number(rawId);
       const price = parseFloat(document.getElementById('log-price-input').value);
       const drink = document.getElementById('log-drink-input').value.trim() || 'Guinness';
       if (Number.isNaN(price) || price < 2.5 || price > 12.0) return;
 
-      const idx = allPubs.findIndex((p) => Number(p.id) === id);
-      if (idx !== -1) {
-        allPubs[idx].price = price;
-        allPubs[idx].drink = drink;
-        allPubs[idx].updated_at = new Date().toISOString();
-      }
       logModal.classList.remove('open');
-      renderPubs();
 
-      if (supabaseClient) {
-        try {
-          const { error } = await supabaseClient
-            .from('pubs')
-            .update({ price, drink, updated_at: new Date().toISOString() })
-            .eq('id', id);
+      try {
+        const { data, error } = await supabaseClient
+          .from('pubs')
+          .update({ price, drink, updated_at: new Date().toISOString() })
+          .eq('id', id)
+          .select();
 
-          if (error) {
-            console.error('Supabase update error:', error);
-            alert('Database save error: ' + error.message);
-          } else {
-            fetchPubs();
-          }
-        } catch (err) {
-          console.error('Supabase update failed:', err);
+        if (error) {
+          alert('Database update error: ' + error.message);
+        } else if (!data || data.length === 0) {
+          alert('Supabase blocked the update (0 rows updated). Add an UPDATE policy for anon/public on the pubs table.');
         }
+        await fetchPubs();
+      } catch (err) {
+        alert('Database update failed: ' + err.message);
       }
     });
 
@@ -972,33 +946,19 @@
       const price = rawPrice ? parseFloat(rawPrice) : null;
       if (!name) return;
 
-      const newPub = {
-        id: Date.now(),
-        name,
-        district,
-        price,
-        drink: 'Guinness',
-        updated_at: new Date().toISOString()
-      };
-      allPubs.push(newPub);
       addModal.classList.remove('open');
-      renderPubs();
 
-      if (supabaseClient) {
-        try {
-          const { error } = await supabaseClient
-            .from('pubs')
-            .insert([{ name, district, price, drink: 'Guinness' }]);
+      try {
+        const { error } = await supabaseClient
+          .from('pubs')
+          .insert([{ name, district, price, drink: 'Guinness' }]);
 
-          if (error) {
-            console.error('Supabase insert error:', error);
-            alert('Database insert error: ' + error.message);
-          } else {
-            fetchPubs();
-          }
-        } catch (err) {
-          console.error('Supabase insert failed:', err);
+        if (error) {
+          alert('Database insert error: ' + error.message);
         }
+        await fetchPubs();
+      } catch (err) {
+        alert('Database insert failed: ' + err.message);
       }
     });
 
