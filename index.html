@@ -136,7 +136,7 @@
     /* Center Stage: Sword + BEGIN QUEST */
     .quest-stage {
       position: relative;
-      z-index: 3;
+      z-index: 5;
       width: 100%;
       max-width: 460px;
       height: 170px;
@@ -168,7 +168,7 @@
 
     #begin-quest-btn {
       position: relative;
-      z-index: 3;
+      z-index: 6;
       background: none;
       border: none;
       cursor: pointer;
@@ -559,6 +559,7 @@
 </head>
 
 <body>
+  <!-- ================= SPLASH SCREEN ================= -->
   <section id="splash-screen" aria-label="Welcome to Pint Quest">
     <video id="splash-bg" autoplay loop muted playsinline>
       <source src="meadow-bg.mp4" type="video/mp4" />
@@ -567,8 +568,7 @@
     <div class="splash-top-card">
       <div class="splash-eyebrow">Belfast Compendium</div>
       <h1 class="splash-title">Pint Quest</h1>
-      <p class="splash-subtitle">Chart the realm of Belfast, log pint prices and uncover noble taverns pouring under £5.
-      </p>
+      <p class="splash-subtitle">Chart the realm of Belfast, log pint prices and uncover noble taverns pouring under £5.</p>
     </div>
 
     <div class="quest-stage">
@@ -581,6 +581,7 @@
     <div class="splash-spacer"></div>
   </section>
 
+  <!-- ================= MAIN APP VIEW ================= -->
   <div id="app-view">
     <header class="app-header">
       <div class="header-top-row">
@@ -621,6 +622,7 @@
     </main>
   </div>
 
+  <!-- ================= LOG PRICE MODAL ================= -->
   <div class="modal-backdrop" id="log-modal">
     <div class="modal-card">
       <h2 class="modal-title" id="log-modal-title">Log Pint Price</h2>
@@ -646,6 +648,7 @@
     </div>
   </div>
 
+  <!-- ================= ADD PUB MODAL ================= -->
   <div class="modal-backdrop" id="add-modal">
     <div class="modal-card">
       <h2 class="modal-title">Chart New Tavern</h2>
@@ -726,25 +729,39 @@
       splashVideo.play().catch(() => { });
     }
 
-    beginBtn.addEventListener('click', () => {
-      swordLayer.classList.add('active');
-      setTimeout(() => {
-        splashScreen.classList.add('fade-out');
-      }, 850);
-    });
+    if (beginBtn) {
+      beginBtn.addEventListener('click', () => {
+        if (swordLayer) swordLayer.classList.add('active');
+        setTimeout(() => {
+          if (splashScreen) {
+            splashScreen.classList.add('fade-out');
+            setTimeout(() => {
+              splashScreen.style.display = 'none';
+            }, 680);
+          }
+        }, 850);
+      });
+    }
 
-    homeBtn.addEventListener('click', () => {
-      swordLayer.classList.remove('active');
-      splashScreen.classList.remove('fade-out');
-      if (splashVideo) {
-        splashVideo.play().catch(() => { });
-      }
-    });
+    if (homeBtn) {
+      homeBtn.addEventListener('click', () => {
+        if (swordLayer) swordLayer.classList.remove('active');
+        if (splashScreen) {
+          splashScreen.style.display = 'flex';
+          requestAnimationFrame(() => {
+            splashScreen.classList.remove('fade-out');
+          });
+        }
+        if (splashVideo) {
+          splashVideo.play().catch(() => { });
+        }
+      });
+    }
 
     // ================= SUPABASE & PUB DATA =================
     const SUPABASE_URL = 'https://mrlrcifsvmwmdscvbtog.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_0ZLWj5cEcjnaRhQjOj3flA_m8uP-6iR';
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
     const FALLBACK_PUBS = [
       { id: 1, name: "Maddens Bar", district: "City Centre", price: 4.80, drink: "Guinness", updated_at: "Today" },
@@ -767,6 +784,11 @@
     const pubListEl = document.getElementById('pub-list');
 
     async function fetchPubs() {
+      if (!supabaseClient) {
+        allPubs = [...FALLBACK_PUBS];
+        renderPubs();
+        return;
+      }
       try {
         const { data, error } = await supabaseClient
           .from('pubs')
@@ -912,6 +934,7 @@
       logModal.classList.remove('open');
       renderPubs();
 
+      if (!supabaseClient) return;
       try {
         const { error } = await supabaseClient
           .from('pubs')
@@ -953,6 +976,7 @@
       addModal.classList.remove('open');
       renderPubs();
 
+      if (!supabaseClient) return;
       try {
         const { error } = await supabaseClient
           .from('pubs')
