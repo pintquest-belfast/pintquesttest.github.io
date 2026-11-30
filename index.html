@@ -18,6 +18,9 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
 
+  <!-- Official Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     :root {
       --bg-app: #F8FAFC;
@@ -555,16 +558,7 @@
   </style>
 </head>
 
-<script src="https://jsdelivr.net"></script>
-<script>
-  const SUPABASE_URL = 'https://mrlrcifsvmwmdscvbtog.supabase.co/rest/v1/';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_0ZLWj5cEcjnaRhQjOj3flA_m8uP-6iR';
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-</script>
-
 <body>
-
-  <!-- ================= SPLASH SCREEN ================= -->
   <section id="splash-screen" aria-label="Welcome to Pint Quest">
     <video id="splash-bg" autoplay loop muted playsinline>
       <source src="meadow-bg.mp4" type="video/mp4" />
@@ -587,7 +581,6 @@
     <div class="splash-spacer"></div>
   </section>
 
-  <!-- ================= MAIN LIST VIEW ================= -->
   <div id="app-view">
     <header class="app-header">
       <div class="header-top-row">
@@ -628,7 +621,6 @@
     </main>
   </div>
 
-  <!-- ================= LOG PRICE MODAL ================= -->
   <div class="modal-backdrop" id="log-modal">
     <div class="modal-card">
       <h2 class="modal-title" id="log-modal-title">Log Pint Price</h2>
@@ -654,7 +646,6 @@
     </div>
   </div>
 
-  <!-- ================= ADD TAVERN MODAL ================= -->
   <div class="modal-backdrop" id="add-modal">
     <div class="modal-card">
       <h2 class="modal-title">Chart New Tavern</h2>
@@ -712,7 +703,6 @@
         ctx.putImageData(imgData, 0, 0);
         imgEl.src = canvas.toDataURL('image/png');
       } catch (e) {
-        // Safe fallback when opened via file://
         imgEl.style.mixBlendMode = 'multiply';
       }
     }
@@ -721,7 +711,7 @@
       const el = document.getElementById(id);
       if (el) {
         if (el.complete) makeWhiteTransparent(el);
-        else el.addEventListener('load', () => makeWhiteTransparent(el), {once: true});
+        else el.addEventListener('load', () => makeWhiteTransparent(el), { once: true });
       }
     });
 
@@ -752,21 +742,22 @@
     });
 
     // ================= SUPABASE & PUB DATA =================
-    const SUPABASE_URL = 'https://cjwfbgwptwobptfubvcv.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqd2ZiZ3dwdHdvYnB0ZnVidmN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5MTM4NzgsImV4cCI6MjA4ODQ4OTg3OH0.aH0E1a4zN7-7S7q_B78eT3X0R0R2q4g9w3a7s0K9g2s';
+    const SUPABASE_URL = 'https://mrlrcifsvmwmdscvbtog.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_0ZLWj5cEcjnaRhQjOj3flA_m8uP-6iR';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const FALLBACK_PUBS = [
-      {id: 1, name: "Maddens Bar", district: "City Centre", price: 4.80, drink: "Guinness", updated_at: "Today"},
-      {id: 2, name: "The Garrick", district: "City Centre", price: 5.40, drink: "Guinness", updated_at: "Today"},
-      {id: 3, name: "Kelly's Cellars", district: "City Centre", price: 5.50, drink: "Guinness", updated_at: "Yesterday"},
-      {id: 4, name: "The Duke of York", district: "Cathedral Quarter", price: 6.20, drink: "Guinness", updated_at: "Today"},
-      {id: 5, name: "Sunflower Public House", district: "Cathedral Quarter", price: 5.30, drink: "Guinness", updated_at: "Today"},
-      {id: 6, name: "The Bot (Botanic Inn)", district: "Queen's Quarter", price: 4.75, drink: "Tennent's", updated_at: "Today"},
-      {id: 7, name: "Lavery's", district: "Queen's Quarter", price: 5.20, drink: "Guinness", updated_at: "2d ago"},
-      {id: 8, name: "The Hatfield House", district: "Ormeau", price: 4.65, drink: "Guinness", updated_at: "Today"},
-      {id: 9, name: "Pavilion Bar", district: "Ormeau", price: 5.10, drink: "Guinness", updated_at: "Yesterday"},
-      {id: 10, name: "The Felons Club", district: "West Belfast", price: 4.30, drink: "Guinness", updated_at: "Today"},
-      {id: 11, name: "The Boundary", district: "East Belfast", price: 4.85, drink: "Harp", updated_at: "Today"}
+      { id: 1, name: "Maddens Bar", district: "City Centre", price: 4.80, drink: "Guinness", updated_at: "Today" },
+      { id: 2, name: "The Garrick", district: "City Centre", price: 5.40, drink: "Guinness", updated_at: "Today" },
+      { id: 3, name: "Kelly's Cellars", district: "City Centre", price: 5.50, drink: "Guinness", updated_at: "Yesterday" },
+      { id: 4, name: "The Duke of York", district: "Cathedral Quarter", price: 6.20, drink: "Guinness", updated_at: "Today" },
+      { id: 5, name: "Sunflower Public House", district: "Cathedral Quarter", price: 5.30, drink: "Guinness", updated_at: "Today" },
+      { id: 6, name: "The Bot (Botanic Inn)", district: "Queen's Quarter", price: 4.75, drink: "Tennent's", updated_at: "Today" },
+      { id: 7, name: "Lavery's", district: "Queen's Quarter", price: 5.20, drink: "Guinness", updated_at: "2d ago" },
+      { id: 8, name: "The Hatfield House", district: "Ormeau", price: 4.65, drink: "Guinness", updated_at: "Today" },
+      { id: 9, name: "Pavilion Bar", district: "Ormeau", price: 5.10, drink: "Guinness", updated_at: "Yesterday" },
+      { id: 10, name: "The Felons Club", district: "West Belfast", price: 4.30, drink: "Guinness", updated_at: "Today" },
+      { id: 11, name: "The Boundary", district: "East Belfast", price: 4.85, drink: "Harp", updated_at: "Today" }
     ];
 
     let allPubs = [];
@@ -774,20 +765,18 @@
     let searchQuery = '';
 
     const pubListEl = document.getElementById('pub-list');
-    const statusBannerEl = document.getElementById('status-banner');
 
     async function fetchPubs() {
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/pubs?select=*&order=price.asc.nullslast`, {
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`
-          }
-        });
-        if (!res.ok) throw new Error('Supabase fetch failed');
-        const data = await res.json();
+        const { data, error } = await supabaseClient
+          .from('pubs')
+          .select('*')
+          .order('price', { ascending: true, nullsFirst: false });
+
+        if (error) throw error;
         allPubs = Array.isArray(data) && data.length > 0 ? data : FALLBACK_PUBS;
       } catch (err) {
+        console.error('Supabase fetch error:', err);
         allPubs = [...FALLBACK_PUBS];
       }
       renderPubs();
@@ -905,7 +894,7 @@
     }
 
     document.getElementById('close-log-modal').addEventListener('click', () => logModal.classList.remove('open'));
-    logModal.addEventListener('click', (e) => {if (e.target === logModal) logModal.classList.remove('open');});
+    logModal.addEventListener('click', (e) => { if (e.target === logModal) logModal.classList.remove('open'); });
 
     document.getElementById('log-price-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -924,16 +913,15 @@
       renderPubs();
 
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/pubs?id=eq.${id}`, {
-          method: 'PATCH',
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({price, drink, updated_at: new Date().toISOString()})
-        });
-      } catch (err) { }
+        const { error } = await supabaseClient
+          .from('pubs')
+          .update({ price, drink, updated_at: new Date().toISOString() })
+          .eq('id', id);
+
+        if (error) console.error('Supabase update error:', error);
+      } catch (err) {
+        console.error('Supabase update failed:', err);
+      }
     });
 
     document.getElementById('btn-add-pub').addEventListener('click', () => {
@@ -943,7 +931,7 @@
     });
 
     document.getElementById('close-add-modal').addEventListener('click', () => addModal.classList.remove('open'));
-    addModal.addEventListener('click', (e) => {if (e.target === addModal) addModal.classList.remove('open');});
+    addModal.addEventListener('click', (e) => { if (e.target === addModal) addModal.classList.remove('open'); });
 
     document.getElementById('add-pub-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -966,17 +954,15 @@
       renderPubs();
 
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/pubs`, {
-          method: 'POST',
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({name, district, price, drink: 'Guinness'})
-        });
+        const { error } = await supabaseClient
+          .from('pubs')
+          .insert([{ name, district, price, drink: 'Guinness' }]);
+
+        if (error) console.error('Supabase insert error:', error);
         fetchPubs();
-      } catch (err) { }
+      } catch (err) {
+        console.error('Supabase insert failed:', err);
+      }
     });
 
     // Initial load
